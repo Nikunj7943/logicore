@@ -1,19 +1,28 @@
 # LogiCore
 
-**Open-source Transport Management System (LogiCore) for Indian road logistics — built on Frappe & ERPNext.**
+**Open-source transport and fleet management for Indian road logistics, built on Frappe & ERPNext v16.**
 
-LogiCore is a full-featured, production-grade logistics application that covers the complete lifecycle of road freight operations: trip management, fleet maintenance, driver payroll, vendor payments, customer billing, POD collection, and operations dashboards — all natively integrated with ERPNext's accounting and HRMS modules.
+LogiCore is a Frappe app that covers the complete lifecycle of road freight operations: trip management, fleet maintenance, driver payroll, vendor payments, customer billing, POD collection, and operations dashboards — all natively integrated with ERPNext's accounting and HRMS modules.
 
 ---
 
 ## Problem Statement
 
-Indian road logistics companies using ERPNext have no ready-made LogiCore module. They end up running trips in spreadsheets alongside ERPNext, creating reconciliation nightmares. LogiCore fills that gap with:
+ERPNext has no transport-management module suited to Indian road freight. Logistics operators end up tracking trips in spreadsheets next to ERPNext and reconciling them by hand. LogiCore closes that gap with:
 
 - A Trip state machine that integrates with ERPNext GL entries
 - Indian-specific business rules (GST-aware billing, April FY, INR formatting, 10-digit phone validation)
 - A custom RBAC layer that exposes field-level permissions without custom development per customer
 - Automated POD collection via PDF upload and OCR matching
+
+---
+
+## Why It Matters for the Open-Source Ecosystem
+
+- Fills a real gap: no open-source ERPNext/Frappe app covers trip-to-ledger workflows for Indian road freight.
+- Built on the standard Frappe stack and works alongside ERPNext, HRMS and India Compliance rather than forking them.
+- Encodes India-specific rules (GST-aware billing, April–March financial year, TDS on vendor freight, INR formatting) that general-purpose TMS tools lack.
+- MIT licensed, with contributing, security and code-of-conduct documents.
 
 ---
 
