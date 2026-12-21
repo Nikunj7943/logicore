@@ -21,7 +21,7 @@ ERPNext has no transport-management module suited to Indian road freight. Logist
 
 - Fills a real gap: no open-source ERPNext/Frappe app covers trip-to-ledger workflows for Indian road freight.
 - Built on the standard Frappe stack and works alongside ERPNext, HRMS and India Compliance rather than forking them.
-- Encodes India-specific rules (GST-aware billing, April–March financial year, TDS on vendor freight, INR formatting) that general-purpose TMS tools lack.
+- Encodes India-specific rules (GST-aware billing, April–March financial year, TDS on vendor freight, INR formatting) that general-purpose transport software lacks.
 - MIT licensed, with contributing, security and code-of-conduct documents.
 
 ---
