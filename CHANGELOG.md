@@ -1,0 +1,43 @@
+# Changelog
+
+All notable changes to LogiCore are documented here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+---
+
+## [Unreleased]
+
+### Security
+- Removed all business documents, bank statements and import datasets from the repository and its entire Git history.
+- Removed hardcoded vendor-specific filters from the pending-vendor-freight logic and operations dashboard.
+- Replaced real-looking company names, account numbers and contact details in tests and print formats with fictional placeholders.
+
+### Changed
+- Renamed all legacy product-specific acronym identifiers (DocTypes, roles, modules, CSS, JS and fixtures) to neutral LogiCore naming.
+- Renamed the Amazon Trip field for the original bill number to `original_bill_no`.
+- Renamed `license.txt` to `LICENSE`.
+
+### Added
+- `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`.
+- GitHub issue templates and a pull request template.
+
+---
+
+## [0.1.0] — Initial public release
+
+### Added
+- Trip management with full state machine (Draft → Submitted → In-Transit → Billed → Paid → Closed).
+- Fleet management: fuel/KPL tracking, repairs, tyres, batteries, service logs, compliance renewals, vehicle finance.
+- Driver and staff management: custom payroll, attendance, driver documents.
+- POD import (v2): batch PDF upload, OCR matching, Ghostscript compression.
+- Amazon Trip bulk import from CSV with Business Format rate lookup.
+- Vendor payment with TDS calculation and GL entry.
+- Customer receipt with trip-level allocation.
+- LogiCore Bank Reconciliation: CSV statement parsing, auto-matching.
+- LogiCore User Group: custom RBAC with field-level permissions auto-synced to Frappe Custom DocPerm.
+- Telegram Bot integration for driver notifications.
+- Alert engine with configurable rules.
+- Operations dashboard with real-time KPI cards.
+- Fleet dashboard with expense and compliance charts.
+- 18 dashboard charts and 21 KPI number cards.

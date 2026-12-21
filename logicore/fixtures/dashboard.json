@@ -1,0 +1,56 @@
+[
+ {
+  "cards": [
+   {
+    "card": "LogiCore Open Trips"
+   },
+   {
+    "card": "LogiCore Trips This Month"
+   },
+   {
+    "card": "LogiCore Customer Freight MTD"
+   },
+   {
+    "card": "LogiCore POD Pending"
+   },
+   {
+    "card": "LogiCore Total KM MTD"
+   }
+  ],
+  "chart_options": null,
+  "charts": [
+   {
+    "chart": "LogiCore Trip Volume Monthly",
+    "width": "Full"
+   },
+   {
+    "chart": "LogiCore Customer Freight Monthly",
+    "width": "Full"
+   },
+   {
+    "chart": "LogiCore POD Status Distribution",
+    "width": "Half"
+   },
+   {
+    "chart": "LogiCore Trips by Branch",
+    "width": "Full"
+   },
+   {
+    "chart": "LogiCore Trips by Status",
+    "width": "Half"
+   },
+   {
+    "chart": "LogiCore Trips by Trip Type",
+    "width": "Half"
+   }
+  ],
+  "dashboard_name": "Trip Dashboard",
+  "docstatus": 0,
+  "doctype": "Dashboard",
+  "is_default": 0,
+  "is_standard": 0,
+  "modified": "2026-03-16 14:30:06.727916",
+  "module": "LogiCore",
+  "name": "Trip Dashboard"
+ }
+]
