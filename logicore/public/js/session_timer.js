@@ -64,7 +64,9 @@
 			"#logicore-session-timer:active{cursor:grabbing;}",
 			"#logicore-session-timer .logicore-t-label{font-size:10px;color:#667085;font-weight:500;letter-spacing:.5px;text-transform:uppercase;}",
 			"#logicore-session-timer .logicore-t-count{font-size:22px;font-weight:700;color:#101828;letter-spacing:1px;line-height:1;}",
-			"#logicore-session-timer.logicore-green {border-color:#12b76a;}",
+			// Out of sight until the session is close to ending: it covered the logo and,
+			// on phones, the form. Not display:none, its size is needed to place it.
+			"#logicore-session-timer.logicore-green {visibility:hidden;pointer-events:none;}",
 			"#logicore-session-timer.logicore-orange{border-color:#f79009;animation:logicore-pulse 1s ease-in-out infinite;}",
 			"#logicore-session-timer.logicore-red   {border-color:#f04438;animation:logicore-pulse .4s ease-in-out infinite;}",
 			"@keyframes logicore-pulse{",

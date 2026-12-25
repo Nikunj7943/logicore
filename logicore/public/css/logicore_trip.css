@@ -1094,7 +1094,7 @@
 }
 #page-Trip.logicore-trip-simple .form-column .frappe-control.frappe-control input.form-control:not([disabled]) {
 	border-color: var(--gray-400) !important;
-	background: var(--control-bg) !important;
+	background: var(--fg-color, #fff) !important;
 }
 #page-Trip.logicore-trip-simple .tab-pane > :not(.form-section) {
 	grid-column: 1 / -1;
