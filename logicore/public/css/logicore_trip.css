@@ -1045,22 +1045,57 @@
 	font-size: 12px;
 	color: var(--text-muted);
 }
-/* The ID beats the "keep fields visible" rule near the top of this file. */
-#page-Trip .frappe-control.logicore-simple-hidden,
-.logicore-trip-simple .logicore-simple-hidden,
-.logicore-trip-simple .form-tabs-list,
-.logicore-trip-simple .logicore-progress-wrap {
+/* The page element itself carries .logicore-trip-simple. The ID is needed to beat the
+   per-field and per-section rules above. */
+#page-Trip.logicore-trip-simple .logicore-simple-hidden.logicore-simple-hidden,
+#page-Trip.logicore-trip-simple .form-tabs-list,
+#page-Trip.logicore-trip-simple .logicore-progress-wrap {
 	display: none !important;
 }
-.logicore-trip-simple .tab-content > .tab-pane:not(.logicore-simple-hidden):not(.hide) {
-	display: block !important;
+/* Every tab is one even grid that its visible fields fill in order. */
+#page-Trip.logicore-trip-simple .tab-content > .tab-pane:not(.logicore-simple-hidden):not(.hide) {
+	display: grid !important;
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+	gap: 4px 20px;
+	padding: 0 15px 12px;
 	opacity: 1 !important;
 }
-.logicore-trip-simple .tab-content > .tab-pane::before {
+#page-Trip.logicore-trip-simple .tab-content > .tab-pane::before {
 	content: attr(data-simple-title);
-	display: block;
-	padding: 14px 15px 0;
+	grid-column: 1 / -1;
+	padding: 14px 0 6px;
 	font-size: 15px;
 	font-weight: 600;
 	color: var(--heading-color);
+}
+#page-Trip.logicore-trip-simple .tab-pane .form-section:not(.logicore-simple-hidden):not(.hide-control),
+#page-Trip.logicore-trip-simple .tab-pane .form-section > .section-body {
+	display: contents !important;
+}
+#page-Trip.logicore-trip-simple .tab-pane .form-section > .section-body > .form-column.form-column:nth-child(n) {
+	width: auto !important;
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+#page-Trip.logicore-trip-simple .form-column.logicore-simple-wide {
+	grid-column: 1 / -1;
+}
+/* Same plain look for every field: no cards, bars or dots on some of them. */
+#page-Trip.logicore-trip-simple .form-column .frappe-control.frappe-control {
+	padding: 0 !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	background: none !important;
+}
+#page-Trip.logicore-trip-simple .form-column .frappe-control.frappe-control::before,
+#page-Trip.logicore-trip-simple .form-column .frappe-control.frappe-control::after {
+	content: none !important;
+}
+#page-Trip.logicore-trip-simple .form-column .frappe-control.frappe-control input.form-control:not([disabled]) {
+	border-color: var(--gray-400) !important;
+	background: var(--control-bg) !important;
+}
+#page-Trip.logicore-trip-simple .tab-pane > :not(.form-section) {
+	grid-column: 1 / -1;
 }

@@ -298,9 +298,10 @@ after_save(frm) {
 			_fill_vendor();
 		}
 
-		// Focus on trip date after form renders
+		// The date is already today, and focusing it opens the calendar over the form:
+		// start at the first field that has to be filled in.
 		setTimeout(() => {
-			const fd = frm.fields_dict["tcntrip_date"];
+			const fd = frm.fields_dict["customer"];
 			if (fd && fd.$input) fd.$input.focus();
 		}, 600);
 

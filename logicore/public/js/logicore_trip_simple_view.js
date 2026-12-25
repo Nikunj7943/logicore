@@ -29,6 +29,7 @@
 	];
 	// Changing one of these can open the next group of fields.
 	const STAGE_FIELDS = ["vendor", "dispatch_date_time", "arrival_date_time", "date_pod_uploaded_on_erp", "bill_nodate"];
+	const WIDE = new Set(["Table", "HTML", "Small Text", "Text", "Long Text", "Text Editor"]);
 	const LAYOUT = new Set(["Tab Break", "Section Break", "Column Break", "Fold", "Heading"]);
 
 	function is_filled(value) {
@@ -93,35 +94,21 @@
 			own_supplier: frm._logicore_default_supplier,
 		});
 
-		// Walk the layout once and also hide columns, sections and tabs left empty.
-		let tab, section, column;
-		const boxes = [];
-		const open_box = (parent, $el) => {
-			const box = { parent, $el, used: false };
-			boxes.push(box);
-			return box;
-		};
+		const in_use = new Set();
 		fields.forEach((df) => {
 			const field = frm.fields_dict[df.fieldname];
-			if (df.fieldtype === "Tab Break") {
-				const t = (frm.layout.tabs || []).find((x) => x.df.fieldname === df.fieldname);
-				tab = open_box(null, t && t.wrapper);
-				if (t) t.wrapper.attr("data-simple-title", __(df.label || ""));
-				section = column = null;
-			} else if (df.fieldtype === "Section Break") {
-				section = open_box(tab, field && field.wrapper);
-				column = null;
-			} else if (df.fieldtype === "Column Break") {
-				column = open_box(section, field && field.wrapper);
-			} else if (field && field.$wrapper) {
-				if (hidden.has(df.fieldname)) {
-					field.$wrapper.addClass(HIDE);
-				} else if (!field.df.hidden && field.disp_status !== "None") {
-					for (let box = column || section || tab; box; box = box.parent) box.used = true;
-				}
+			if (LAYOUT.has(df.fieldtype) || !field || !field.$wrapper) return;
+			if (hidden.has(df.fieldname)) field.$wrapper.addClass(HIDE);
+			else if (!field.df.hidden && field.disp_status !== "None") {
+				field.$wrapper.parents(".form-column, .form-section, .tab-pane").each((i, el) => in_use.add(el));
+				if (WIDE.has(df.fieldtype)) field.$wrapper.closest(".form-column").addClass("logicore-simple-wide");
 			}
 		});
-		boxes.forEach((box) => box.$el && $(box.$el).toggleClass(HIDE, !box.used));
+		// Drop the columns, sections and tabs that are left empty.
+		frm.$wrapper.find(".form-column, .form-section, .tab-pane").each((i, el) => {
+			if (!in_use.has(el)) $(el).addClass(HIDE);
+		});
+		(frm.layout.tabs || []).forEach((tab) => tab.wrapper.attr("data-simple-title", __(tab.df.label || "")));
 	}
 
 	function render_switch(frm, on) {
