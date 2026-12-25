@@ -27,8 +27,11 @@
 		"bill_nodate", "bill_date", "trip_total_amount_billed", "payment_advice_no", "payment_advice_date",
 		"utr_no", "total_trip_amount", "amount_to_be_paid_to_vendor", "vendor_payment_details_html",
 	];
-	// Changing one of these can open the next group of fields.
-	const STAGE_FIELDS = ["vendor", "dispatch_date_time", "arrival_date_time", "date_pod_uploaded_on_erp", "bill_nodate"];
+	// Changing one of these can open the next fields.
+	const STAGE_FIELDS = [
+		"vendor", "reach_date_time", "dispatch_date_time", "arrival_date_time", "release_date_time",
+		"date_pod_uploaded_on_erp", "bill_nodate",
+	];
 	const WIDE = new Set(["Table", "HTML", "Small Text", "Text", "Long Text", "Text Editor"]);
 	const LAYOUT = new Set(["Tab Break", "Section Break", "Column Break", "Fold", "Heading"]);
 
