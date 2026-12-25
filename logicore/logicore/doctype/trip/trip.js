@@ -681,6 +681,16 @@ function _logicore_group_forces_read_only(frm, fieldname) {
     return !!(p && p.read && !p.write);
 }
 
+// frm.refresh_fields() takes no field list: it redraws the whole form each time it is
+// called, which made this form slow to open. This redraws only the fields given.
+function _redraw_fields(frm, fieldnames) {
+	fieldnames.forEach(f => {
+		const field = frm.fields_dict[f];
+		if (field && field.refresh) field.refresh();
+	});
+	frm.layout.refresh_sections();
+}
+
 function apply_trip_type_visibility(frm) {
     const tripType = frm.doc.trip_type;
     if (!tripType) { reflow_trip_layout(frm, new Set()); return; }
@@ -714,7 +724,7 @@ function apply_trip_type_visibility(frm) {
             });
 
             // ✅ Force Frappe to re-render all changed fields at once
-            frm.refresh_fields(rows.map(r => r.fieldname));
+            _redraw_fields(frm, rows.map(r => r.fieldname));
             _refresh_simple_view(frm);
 
             frm._logicore_field_config = cfg;
@@ -808,7 +818,7 @@ function setup_field_read_only_rules(frm) {
 	frm.set_df_property("customer_freight", "read_only", 0);
 	frm.set_df_property("customer_freight", "hidden", 0);
 	SYSTEM_READONLY_FIELDS.forEach(f => { frm.set_df_property(f, "read_only", 1); });
-	frm.refresh_fields(SYSTEM_READONLY_FIELDS.concat(["customer_freight"]));
+	_redraw_fields(frm, SYSTEM_READONLY_FIELDS.concat(["customer_freight"]));
 	_force_readonly_fields_visible(frm);
 }
 
@@ -997,7 +1007,7 @@ function apply_date_sequence_lock(frm) {
 		locked_map[DATE_SEQUENCE[i].field] = locked;
 	}
 	const fields = DATE_SEQUENCE.map(e => e.field);
-	frm.refresh_fields(fields);
+	_redraw_fields(frm, fields);
 	fields.forEach(f => _toggle_stage_lock_class(frm, f, locked_map[f]));
 }
 
@@ -1028,7 +1038,7 @@ function apply_vendor_field_lock(frm) {
 			locked_map[f] = locked;
 		});
 	}
-	frm.refresh_fields(ALL_FIELDS);
+	_redraw_fields(frm, ALL_FIELDS);
 	ALL_FIELDS.forEach(f => _toggle_stage_lock_class(frm, f, locked_map[f]));
 	_refresh_simple_view(frm);
 }
