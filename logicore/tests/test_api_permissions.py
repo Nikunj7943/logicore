@@ -94,7 +94,7 @@ class TestApiPermissions(IntegrationTestCase):
 		_user(READER, [ROLE])
 		for branch in ("PERM North", "PERM South"):
 			if not frappe.db.exists("Branch", branch):
-				frappe.get_doc({"doctype": "Branch", "branch": branch}).insert(ignore_permissions=True)
+				frappe.get_doc({"doctype": "Branch", "name": branch, "branch": branch}).db_insert()
 		_trip("PERM-A", "PERM North", 1000)
 		_trip("PERM-B", "PERM South", 500)
 
