@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Replaced real-looking company names, account numbers and contact details in tests and print formats with fictional placeholders.
 
 ### Fixed
+- Purchase Invoice could not be saved on current ERPNext v16, which moved the default warehouse to Company.
 - Driver fuel incentive details and the fleet expense summary used column names that do not exist.
 - README and changelog no longer claim ERPNext ledger posting or GST billing, which are not built yet.
 

@@ -14,7 +14,11 @@ def set_default_warehouse(doc, method=None):
 	if not doc.is_new() or doc.set_warehouse:
 		return
 
-	doc.set_warehouse = frappe.db.get_single_value("Stock Settings", "default_warehouse")
+	# ERPNext v16 moved this default from Stock Settings to each Company.
+	if frappe.get_meta("Company").has_field("default_warehouse"):
+		doc.set_warehouse = frappe.get_cached_value("Company", doc.company, "default_warehouse") if doc.company else None
+	elif frappe.get_meta("Stock Settings").has_field("default_warehouse"):
+		doc.set_warehouse = frappe.db.get_single_value("Stock Settings", "default_warehouse")
 
 
 def set_title_to_name(doc, method=None):
