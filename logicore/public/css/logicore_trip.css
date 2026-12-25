@@ -1046,7 +1046,7 @@
 	color: var(--text-muted);
 }
 /* The ID beats the "keep fields visible" rule near the top of this file. */
-#page-Trip .logicore-trip-simple .frappe-control.logicore-simple-hidden,
+#page-Trip .frappe-control.logicore-simple-hidden,
 .logicore-trip-simple .logicore-simple-hidden,
 .logicore-trip-simple .form-tabs-list,
 .logicore-trip-simple .logicore-progress-wrap {

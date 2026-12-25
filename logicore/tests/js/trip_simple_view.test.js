@@ -8,7 +8,7 @@ const FIELDS = [
 	{ fieldname: "tab_trip_info", fieldtype: "Tab Break" },
 	data("customer", { reqd: 1 }), data("origin_city"), data("vehicle_no"), data("company"),
 	data("vehicle_market"), data("indent_no"), data("must_fill", { mandatory_depends_on: "eval:1" }),
-	data("dispatch_date_time"), data("unloading_charge"), data("bill_nodate"), data("total_km", { read_only: 1 }),
+	data("dispatch_date_time"), data("unloading_charge"), data("bill_nodate"), data("total_km", { read_only: 1 }), data("paid_by", { default: "Company" }),
 ];
 const shown = (doc, is_new, own_supplier) => {
 	const hidden = view.hidden_fields(FIELDS, doc, { is_new, own_supplier });
@@ -35,6 +35,10 @@ test("anything the user already entered is never hidden", () => {
 test("zero amounts and calculated values do not count as entered", () => {
 	assert.ok(!shown({ unloading_charge: 0 }, true).includes("unloading_charge"));
 	assert.ok(!shown({ total_km: 120 }, true).includes("total_km"));
+});
+test("a default value counts as entered only once it is changed", () => {
+	assert.ok(!shown({ paid_by: "Company" }, true).includes("paid_by"));
+	assert.ok(shown({ paid_by: "Vendor" }, true).includes("paid_by"));
 });
 test("own fleet and market vehicles each get their own fields", () => {
 	const fleet = (doc, own) => shown(doc, true, own).filter((f) => f.startsWith("vehicle_"));

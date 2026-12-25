@@ -58,7 +58,8 @@
 			if (LAYOUT.has(df.fieldtype) || show.has(df.fieldname)) return;
 			if (df.reqd || df.mandatory_depends_on) return;
 			const automatic = df.read_only || df.fieldname === "company";
-			if (!automatic && is_filled(doc[df.fieldname])) return;
+			const value = doc[df.fieldname];
+			if (!automatic && is_filled(value) && String(value) !== String(df.default)) return;
 			hidden.add(df.fieldname);
 		});
 		return hidden;
