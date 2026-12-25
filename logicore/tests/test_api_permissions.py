@@ -54,6 +54,23 @@ GUARDED = [
 	("logicore.utils.bank_reconciliation_utils.get_matched_record_table", {"matched_source": "S", "bank_reconciliation": "R"}),
 ]
 
+# The access each form's user has; enough for every function that form calls.
+FORM_ACCESS = {
+	"Trip": ("write", "export"),
+	"Staff Payroll": (),
+	"Staff Attendance": (),
+	"Payment": (),
+	"Receipt": ("create",),
+	"Vendor Payment": ("create",),
+	"Supplier Payment": ("create",),
+	"Amazon Trip": ("write", "export"),
+	"Vehicle Finance": (),
+	"Fuel Urea Expenses": (),
+	"Alert Settings": (),
+	"LogiCore User Group": (),
+	"LogiCore Bank Reconciliation": (),
+}
+
 
 def _user(email, roles=()):
 	if not frappe.db.exists("User", email):
@@ -114,6 +131,19 @@ class TestApiPermissions(IntegrationTestCase):
 		for method, kwargs in GUARDED:
 			with self.subTest(method=method):
 				self.assertRaises(frappe.PermissionError, frappe.get_attr(method), **kwargs)
+
+	def test_user_with_form_access_is_never_refused(self):
+		for doctype, ptypes in FORM_ACCESS.items():
+			self._grant(doctype, *ptypes)
+		frappe.set_user(READER)
+		for method, kwargs in GUARDED:
+			with self.subTest(method=method):
+				try:
+					frappe.get_attr(method)(**kwargs)
+				except frappe.PermissionError:
+					self.fail("refused although the user has access to the form")
+				except Exception:
+					pass  # placeholder arguments; only the permission decision matters here
 
 	def test_outsider_cannot_touch_pod_file(self):
 		file_doc = frappe.get_doc(
