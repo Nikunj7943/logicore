@@ -109,6 +109,9 @@ class TestApiPermissions(IntegrationTestCase):
 		super().setUpClass()
 		if not frappe.db.exists("Role", ROLE):
 			frappe.get_doc({"doctype": "Role", "role_name": ROLE, "desk_access": 1}).insert(ignore_permissions=True)
+		# some functions under test commit, so an interrupted run can leave these behind
+		frappe.db.delete("Custom DocPerm", {"role": ROLE})
+		frappe.db.delete("User Permission", {"user": ["in", [OUTSIDER, READER]]})
 		_user(OUTSIDER)
 		_user(READER, [ROLE])
 		for branch in ("PERM North", "PERM South"):
