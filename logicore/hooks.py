@@ -208,6 +208,8 @@ website_context = {
 
 # include js in doctype views
 doctype_js = {
+    # One-page view of the Trip form that opens fields as the trip moves on.
+    "Trip": "public/js/logicore_trip_simple_view.js",
     "doctype": "public/js/vehicle.js",
     "Supplier": "public/js/supplier.js",
     "Customer": "public/js/customer.js",

@@ -1033,3 +1033,32 @@
 	height: auto !important;
 	box-shadow: none !important;
 }
+
+/* Simple view: all tabs on one page, only the fields needed now.
+   See public/js/logicore_trip_simple_view.js */
+.logicore-view-switch {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px;
+	padding: 8px 15px;
+	font-size: 12px;
+	color: var(--text-muted);
+}
+.logicore-trip-simple .logicore-simple-hidden,
+.logicore-trip-simple .form-tabs-list,
+.logicore-trip-simple .logicore-progress-wrap {
+	display: none !important;
+}
+.logicore-trip-simple .tab-content > .tab-pane:not(.logicore-simple-hidden):not(.hide) {
+	display: block !important;
+	opacity: 1 !important;
+}
+.logicore-trip-simple .tab-content > .tab-pane::before {
+	content: attr(data-simple-title);
+	display: block;
+	padding: 14px 15px 0;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--heading-color);
+}

@@ -715,6 +715,7 @@ function apply_trip_type_visibility(frm) {
 
             // ✅ Force Frappe to re-render all changed fields at once
             frm.refresh_fields(rows.map(r => r.fieldname));
+            _refresh_simple_view(frm);
 
             frm._logicore_field_config = cfg;
 
@@ -741,6 +742,7 @@ function apply_trip_type_visibility(frm) {
         error() {
             if (frm.doc.trip_type !== tripType) return;
             reflow_trip_layout(frm, new Set());
+            _refresh_simple_view(frm);
             frm._logicore_resolved_color = activeCombo.primary;
             frm._logicore_resolved_combo = activeCombo;
             frm._logicore_field_config   = null;
@@ -1028,6 +1030,13 @@ function apply_vendor_field_lock(frm) {
 	}
 	frm.refresh_fields(ALL_FIELDS);
 	ALL_FIELDS.forEach(f => _toggle_stage_lock_class(frm, f, locked_map[f]));
+	_refresh_simple_view(frm);
+}
+
+// Simple view (public/js/logicore_trip_simple_view.js) sits on top of the rules here,
+// so it has to look again whenever one of them changes what is visible.
+function _refresh_simple_view(frm) {
+	if (window.logicore_trip_simple_view) window.logicore_trip_simple_view.apply(frm);
 }
 
 function fetch_default_supplier_and_lock(frm) {
