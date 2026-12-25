@@ -117,7 +117,7 @@ class TestApiPermissions(IntegrationTestCase):
 
 	def test_outsider_cannot_touch_pod_file(self):
 		file_doc = frappe.get_doc(
-			{"doctype": "File", "file_name": "perm.pdf", "content": b"%PDF-1.4 x", "is_private": 1}
+			{"doctype": "File", "file_name": "perm.txt", "content": b"permission test", "is_private": 1}
 		).insert(ignore_permissions=True)
 		frappe.set_user(OUTSIDER)
 		self.assertRaises(frappe.PermissionError, api.compress_pod_pdf, file_doc.name)

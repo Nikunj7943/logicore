@@ -2,7 +2,7 @@
 
 **Open-source transport and fleet management for Indian road logistics, built on Frappe & ERPNext v16.**
 
-LogiCore is a Frappe app that covers the complete lifecycle of road freight operations: trip management, fleet maintenance, driver payroll, vendor payments, customer billing, POD collection, and operations dashboards — all natively integrated with ERPNext's accounting and HRMS modules.
+LogiCore is a Frappe app that covers the complete lifecycle of road freight operations: trip management, fleet maintenance, driver payroll, vendor payments, customer billing, POD collection, and operations dashboards. It installs alongside ERPNext, HRMS and India Compliance and uses their Company, Customer, Supplier, Vehicle, Driver and Employee records.
 
 ---
 
@@ -10,8 +10,8 @@ LogiCore is a Frappe app that covers the complete lifecycle of road freight oper
 
 ERPNext has no transport-management module suited to Indian road freight. Logistics operators end up tracking trips in spreadsheets next to ERPNext and reconciling them by hand. LogiCore closes that gap with:
 
-- A Trip state machine that integrates with ERPNext GL entries
-- Indian-specific business rules (GST-aware billing, April FY, INR formatting, 10-digit phone validation)
+- A Trip record that follows the job from creation through POD, billing and payment
+- Indian-specific business rules (TDS on vendor freight, April FY, INR formatting, 10-digit phone validation)
 - A custom RBAC layer that exposes field-level permissions without custom development per customer
 - Automated POD collection via PDF upload and OCR matching
 
@@ -19,9 +19,9 @@ ERPNext has no transport-management module suited to Indian road freight. Logist
 
 ## Why It Matters for the Open-Source Ecosystem
 
-- Fills a real gap: no open-source ERPNext/Frappe app covers trip-to-ledger workflows for Indian road freight.
+- Fills a gap: no open-source ERPNext/Frappe app is known to us that covers the full trip workflow for Indian road freight.
 - Built on the standard Frappe stack and works alongside ERPNext, HRMS and India Compliance rather than forking them.
-- Encodes India-specific rules (GST-aware billing, April–March financial year, TDS on vendor freight, INR formatting) that general-purpose transport software lacks.
+- Encodes India-specific rules (April–March financial year, TDS on vendor freight, INR formatting) that general-purpose transport software lacks.
 - MIT licensed, with contributing, security and code-of-conduct documents.
 
 ---
@@ -30,12 +30,12 @@ ERPNext has no transport-management module suited to Indian road freight. Logist
 
 | Area | Capabilities |
 |------|-------------|
-| **Trip Management** | Full state machine (Draft → Submitted → In-Transit → Billed → Paid → Closed), detention calculation, LR tracking |
+| **Trip Management** | Trip status and POD status tracking, detention calculation, LR and e-way bill numbers, billing and payment details |
 | **Fleet Management** | Fuel & KPL tracking, repairs, tyres, batteries, service logs, compliance renewals, vehicle finance & EMI |
 | **Driver & Staff** | Custom payroll with earnings/deductions, attendance, driver documents, next-of-kin |
 | **POD Import** | Batch PDF upload, OCR text extraction, Ghostscript compression, trip auto-matching |
 | **Amazon Integration** | CSV bulk import of Amazon trips with rate lookup from Business Format |
-| **Vendor Payments** | Freight payment with TDS calculation and GL posting |
+| **Vendor Payments** | Freight payment against trips with TDS calculation |
 | **Customer Billing** | Receipt with trip-level allocation and business format rate rules |
 | **Bank Reconciliation** | Statement parsing (ICICI/HDFC CSV), auto-matching against vendor payments and receipts |
 | **Dashboards** | Real-time operations cards, fleet KPIs, trip volume charts, compliance status |
@@ -83,7 +83,7 @@ apps/logicore/
 │   fixtures/                  # Exportable configuration (custom fields, dashboards, etc.)
 ```
 
-The core pattern is a **Trip state machine** with custom RBAC flowing through a `LogiCore User Group` → `Custom DocPerm` sync, so field visibility and write permissions are managed from a single UI without custom Python per role.
+The core pattern is a central **Trip** record with custom RBAC flowing through a `LogiCore User Group` → `Custom DocPerm` sync, so field visibility and write permissions are managed from a single UI without custom Python per role.
 
 ---
 
@@ -144,7 +144,7 @@ Create Trip → Assign LR No → Dispatch → Arrival → Upload POD → Bill Cu
 
 Vendor payment flows separately:
 ```
-Trip Completed → Vendor Payment (with TDS) → GL Entry Posted → Bank Reconciliation
+Trip Completed → Vendor Payment (with TDS) → Account Ledger → Bank Reconciliation
 ```
 
 Fleet operations run in parallel:
@@ -192,7 +192,9 @@ Please report security vulnerabilities privately. See [SECURITY.md](SECURITY.md)
 
 ## Roadmap
 
-- [ ] E-way bill generation integration
+- [ ] GST Sales Invoice from trips, and receipts and payments posted to ERPNext accounts
+- [ ] LR (consignment note) print with consignor and consignee
+- [ ] E-way bill generation (lookup is already available)
 - [ ] GPS/telematics data import
 - [ ] Mobile app for drivers (POD capture)
 - [ ] Multi-currency support
