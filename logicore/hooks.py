@@ -293,6 +293,7 @@ boot_session = [
 
 # before_install = "logicore.install.before_install"
 after_install = "logicore.install.after_install"
+after_sync = "logicore.install.after_sync"
 after_migrate = "logicore.install.after_migrate"
 
 # Uninstallation

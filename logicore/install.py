@@ -40,6 +40,16 @@ def after_install():
     frappe.clear_cache()
 
 
+def after_sync():
+    """Finish a new install. Fixtures (Property Setters, Custom Fields) are only
+    imported after after_install() has run, and the steps in after_migrate() that
+    build on them would otherwise wait for the first `bench migrate`. Until then
+    fields with their own permission level, such as Trip's Customer and Vehicle No,
+    are hidden from everyone, Administrator included.
+    """
+    after_migrate()
+
+
 def after_migrate():
     _ensure_system_dependencies()
     _clear_purchase_invoice_warehouse_default()
