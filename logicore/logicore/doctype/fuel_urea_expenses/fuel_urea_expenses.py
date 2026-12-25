@@ -13,6 +13,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from logicore.utils.api_permissions import require
 
 
 class FuelUreaExpenses(Document):
@@ -388,6 +389,7 @@ def get_last_odometer(vehicle, fill_type, current_odometer=0, exclude_name=""):
     current_odometer not yet known (0) -> latest entry overall, no upper bound
     (preview right after Vehicle/Fill Type is picked). Once known -> bounded to
     entries before it (correct even when backfilling an older-dated entry)."""
+    require("Fuel Urea Expenses")
     fill_type_filter = "AND fill_type = 'Top Up (Full Tank)'" if fill_type == "Top Up (Full Tank)" else ""
     bound_filter = "AND current_odometer < %(current_odometer)s" if float(current_odometer or 0) > 0 else ""
     result = frappe.db.sql(
@@ -415,6 +417,7 @@ def get_last_odometer(vehicle, fill_type, current_odometer=0, exclude_name=""):
 def get_partial_liters(vehicle, last_odoometer, current_odometer, exclude_name=""):
     """Return sum of Partial Refill liters for vehicle between last Top Up and current odometer.
     Called from JS form to show live partial_liters_carried before save."""
+    require("Fuel Urea Expenses")
     result = frappe.db.sql(
         """SELECT COALESCE(SUM(liters), 0) FROM `tabFuel Urea Expenses`
            WHERE vehicle = %s AND fuelurea != 'Urea'

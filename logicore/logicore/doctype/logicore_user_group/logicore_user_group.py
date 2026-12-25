@@ -12,6 +12,7 @@ from logicore.role_profile_sync import (
 	ensure_role_profile_for_role,
 )
 from logicore.overrides.login_redirect import LOGICORE_HOME_PAGE
+from logicore.utils.api_permissions import require
 
 # Fieldtypes excluded from the field-permission popup's "currently visible fields"
 # list: pure layout/UI (never real data fields) and child tables (a Grid isn't
@@ -1221,6 +1222,7 @@ def get_navigation_visibility_matrix():
 @frappe.whitelist()
 def get_navigation_visibility_config(group_name):
 	"""Return navigation_visibility_json for a LogiCore User Group (hidden field, not accessible via get_value)."""
+	require("LogiCore User Group")
 	if not group_name:
 		return ""
 	return frappe.db.get_value("LogiCore User Group", group_name, "navigation_visibility_json") or ""
@@ -1442,6 +1444,7 @@ def get_role_permissions(group_name):
 
 	Custom DocPerm takes precedence over file-based DocPerm, matching Frappe's own resolution.
 	"""
+	require("LogiCore User Group")
 	if not group_name:
 		return {}
 
@@ -1481,6 +1484,7 @@ def get_form_bundle(group_name=None, include_doc=0):
 	frappe.client.get, so a document switch never needs a second network wave to
 	guarantee frm.doc is current.
 	"""
+	require("LogiCore User Group")
 	group_name = (group_name or "").strip()
 	result = {
 		"matrix": get_permission_matrix(),
@@ -1530,6 +1534,7 @@ def get_doctype_field_permission_config(doctype, group_name=None):
 	"""Field list (currently visible, non-layout fields) for the field-permission popup,
 	plus this group's already-saved Hidden/Read Only state per field.
 	"""
+	require("LogiCore User Group")
 	if doctype not in set(_get_managed_doctypes()):
 		frappe.throw(_("{0} is not a LogiCore-managed doctype").format(doctype), frappe.PermissionError)
 

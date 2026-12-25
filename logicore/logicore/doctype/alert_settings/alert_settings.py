@@ -13,6 +13,7 @@ from frappe.model.document import Document
 from frappe.utils import add_days, cint, cstr, fmt_money, get_url_to_form, getdate, nowdate, formatdate, now_datetime
 
 from logicore.utils.email_settings import get_sender_for_doctype
+from logicore.utils.api_permissions import is_allowed, require
 
 
 # Rules below read their date/detail data from a child table row, not the parent doctype
@@ -368,6 +369,7 @@ def run_alert_scheduler():
 @frappe.whitelist()
 def get_alert_email_history(limit=50):
 	"""Fetch Email Queue entries sent by alert scheduler — filtered by alert rule subject patterns."""
+	require("Alert Settings")
 	limit = min(cint(limit or 50), 200)
 	try:
 		import email.header
@@ -448,7 +450,7 @@ def get_alert_email_history(limit=50):
 
 @frappe.whitelist()
 def get_alert_dashboard_rows(limit=50):
-	return get_alert_rows(limit=limit)
+	return [row for row in get_alert_rows(limit=limit) if is_allowed(row["doctype"], doc=row["name"])]
 
 
 @frappe.whitelist()
@@ -457,6 +459,8 @@ def get_list_alert_status(doctype, names):
 	import json
 	if isinstance(names, str):
 		names = json.loads(names)
+	if not is_allowed(doctype):
+		return {}
 
 	settings = get_alert_settings_bootinfo()
 	if not settings["enabled"]:

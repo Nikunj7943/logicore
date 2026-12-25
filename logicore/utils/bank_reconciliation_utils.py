@@ -15,6 +15,7 @@ from frappe import _
 from frappe.utils import cint, cstr, flt, formatdate, getdate
 
 from logicore.utils.indian_format import format_inr
+from logicore.utils.api_permissions import require
 
 CSV_ENCODINGS = ("utf-8-sig", "utf-8", "cp1252", "latin-1")
 
@@ -636,6 +637,7 @@ def get_period_transaction_summary(bank_account: str, from_date, to_date, bank_r
 	the N Vendor Payments (₹total) in this period, how many — and how much —
 	did the uploaded statement actually confirm?
 	"""
+	require("LogiCore Bank Reconciliation")
 	if not bank_account or not from_date or not to_date:
 		return []
 	from_date = getdate(from_date)
@@ -738,6 +740,7 @@ def get_matched_record_table(
 	`current_row_name` excludes records already picked by this document's
 	other transaction rows (see _get_eligible_matched_records).
 	"""
+	require("LogiCore Bank Reconciliation")
 	source, extra_fields, rows = _get_eligible_matched_records(
 		matched_source, bank_reconciliation, direction, txt, current_row_name=current_row_name,
 	)

@@ -5,6 +5,7 @@ from frappe.utils import flt
 
 from logicore.utils.supplier_payment_email import send_supplier_payment_email
 from logicore.utils.supplier_payment_reconciliation import recalculate_for_supplier_payment
+from logicore.utils.api_permissions import require, require_any_read
 
 
 class SupplierPayment(Document):
@@ -216,6 +217,7 @@ def get_payment_history(purchase_invoice):
     """Submitted Supplier Payment rows made against this invoice — shown as a
     read-only table on the Purchase Invoice form (mirrors Trip's vendor
     payment history table)."""
+    require_any_read("Purchase Invoice", "Supplier Payment")
     return frappe.db.sql(
         """
         SELECT
@@ -233,6 +235,7 @@ def get_payment_history(purchase_invoice):
 
 @frappe.whitelist()
 def get_unpaid_invoices(supplier, from_date, to_date, company=None):
+    require("Supplier Payment")
     filters = {
         "supplier": supplier,
         "posting_date": ["between", [from_date, to_date]],
@@ -287,6 +290,7 @@ def bulk_import_supplier_payments(file_url):
     invoices is already populated; _recalculate_totals() computes TDS/
     transfer amount from the given payment_amount as usual).
     """
+    require("Supplier Payment", ("create", "import"))
     from logicore.logicore.utils.import_utils import (
         _normalize_header, _read_csv_rows, _strict_import_date, _validate_link_value,
         read_ignore_validations_flag,

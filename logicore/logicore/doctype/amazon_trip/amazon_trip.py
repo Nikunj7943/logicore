@@ -5,6 +5,7 @@ import frappe
 from frappe.model.document import Document
 from frappe.utils import flt, cint, today, now_datetime, time_diff_in_hours, get_datetime
 from datetime import datetime
+from logicore.utils.api_permissions import require
 
 # ══════════════════════════════════════════════════════════════════
 #  HELPERS
@@ -282,6 +283,7 @@ def bulk_update_status():
     Re-compute trip_status for all non-submitted Amazon Trip records.
     Safe to run from a scheduled job or a List View button.
     """
+    require("Amazon Trip", "write")
     records = frappe.get_all("Amazon Trip", filters={"docstatus": 0}, pluck="name")
     updated = 0
     for name in records:

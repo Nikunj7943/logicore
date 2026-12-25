@@ -2,6 +2,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt
+from logicore.utils.api_permissions import require, require_any_read
 
 
 def _get_loading_unloading_company_limit(trip_no):
@@ -60,6 +61,7 @@ def _get_extra_expense_company_limit(trip_no):
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
 def search_trips(doctype, txt, searchfield, start, page_len, filters):
+    require("Payment")
     search_txt = f"%{txt}%"
     return frappe.db.sql("""
         SELECT
@@ -112,6 +114,7 @@ def search_trips(doctype, txt, searchfield, start, page_len, filters):
 
 @frappe.whitelist()
 def get_trip_payment_balance(trip_no, payment_type, exclude_payment=None):
+    require_any_read("Payment", "Trip")
     field_map = {
         "Employee LR Money": "employee_lr_money",
     }
@@ -137,6 +140,7 @@ def get_trip_payment_balance(trip_no, payment_type, exclude_payment=None):
 
 @frappe.whitelist()
 def get_trip_payments(trip_no):
+    require_any_read("Payment", "Trip")
     return frappe.db.sql("""
         SELECT
             p.name, p.date, p.type, p.amount,

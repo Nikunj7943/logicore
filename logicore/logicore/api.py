@@ -5,6 +5,7 @@ from frappe.utils import flt
 
 from logicore.logicore_list_settings import save_logicore_listview_settings
 from logicore.utils import whitebooks_api
+from logicore.utils.api_permissions import readable_condition, require
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -54,6 +55,7 @@ def get_trips(
         page        – 1-based page number (default 1)
         page_size   – records per page, max 100 (default 20)
     """
+    require("Trip")
     page      = int(page)
     page_size = int(page_size)
 
@@ -77,7 +79,7 @@ def get_trips(
     if trip_status:
         filters.append(["Trip", "trip_status", "=", trip_status])
 
-    data = frappe.db.get_all(
+    data = frappe.get_list(
         "Trip",
         filters=filters,
         fields=TRIP_FIELDS,
@@ -86,7 +88,7 @@ def get_trips(
         order_by="tcntrip_date desc",
     )
 
-    total = frappe.db.count("Trip", filters=filters)
+    total = frappe.get_list("Trip", filters=filters, fields=[{"COUNT": "name", "as": "total"}])[0].total
 
     return {
         "data": data,
@@ -105,12 +107,13 @@ def get_trip(trip_name):
     """Return a single Trip record by name.
 
     Raises frappe.DoesNotExistError automatically if trip_name is not found.
-    Frappe's get_doc enforces read permission for the calling user.
+    Raises frappe.PermissionError if the calling user cannot read it.
     """
     if not trip_name:
         frappe.throw("trip_name is required")
 
     doc = frappe.get_doc("Trip", trip_name)
+    doc.check_permission("read")
     doc_dict = doc.as_dict()
 
     return {field: doc_dict.get(field) for field in TRIP_FIELDS}
@@ -442,7 +445,10 @@ def _trip_operations_common_args(company, branch, from_date, to_date, trip_type)
     if not trip_type_value:
         return None, []
 
-    base_conditions = [f"trip_type = {frappe.db.escape(trip_type_value)}"]
+    base_conditions = [
+        f"trip_type = {frappe.db.escape(trip_type_value)}",
+        readable_condition("Trip", "`tabTrip`.name"),
+    ]
     if company:
         base_conditions.append(f"company = {frappe.db.escape(company)}")
     if branch:
@@ -518,7 +524,7 @@ def get_financial_summary(company=None, branch=None, from_date=None, to_date=Non
     # Date/company/branch filters are intentionally ignored — these are global totals."""
     from frappe.utils import cstr
 
-    base = ["t.docstatus != 2"]
+    base = ["t.docstatus != 2", readable_condition("Trip", "t.name")]
     if company:
         company = cstr(company).strip()
         if company:
@@ -599,7 +605,7 @@ def get_financial_summary(company=None, branch=None, from_date=None, to_date=Non
 @frappe.whitelist()
 def get_vendor_pending_summary(from_date=None, to_date=None, company=None, branch=None):
     """Return vendor-wise pending freight balances grouped by vendor."""
-    conditions = ["t.docstatus != 2", "t.total_vendor_freight > 0"]
+    conditions = ["t.docstatus != 2", "t.total_vendor_freight > 0", readable_condition("Trip", "t.name")]
     if from_date:
         conditions.append("t.tcntrip_date >= %(from_date)s")
     if to_date:
@@ -671,6 +677,7 @@ def get_trip_other_summary(from_date=None, to_date=None, company=None, branch=No
 
     conditions = [
         "t.docstatus != 2",
+        readable_condition("Trip", "t.name"),
         "LOWER(COALESCE(t.trip_type, '')) LIKE %(trip_type_like)s",
         "(COALESCE(t.total_trip_amount, 0) > 0 OR COALESCE(t.customer_freight, 0) > 0)",
     ]
@@ -762,7 +769,7 @@ def get_trip_filter_options():
 def get_fleet_vehicle_fuel():
     """Top 15 vehicles ranked by total fuel cost."""
     return frappe.db.sql(
-        """
+        f"""
         SELECT
             vehicle,
             COUNT(*)                         AS fills,
@@ -770,7 +777,7 @@ def get_fleet_vehicle_fuel():
             ROUND(SUM(expense_amount), 0)    AS total_cost,
             ROUND(AVG(kpl), 2)               AS avg_kpl
         FROM `tabFuel Urea Expenses`
-        WHERE vehicle IS NOT NULL AND vehicle != ''
+        WHERE {readable_condition("Fuel Urea Expenses", "`tabFuel Urea Expenses`.name")} AND vehicle IS NOT NULL AND vehicle != ''
         GROUP BY vehicle
         ORDER BY total_cost DESC
         LIMIT 15
@@ -785,37 +792,37 @@ def get_fleet_vehicle_expenses():
     from frappe.utils import flt
 
     fuel_rows = frappe.db.sql(
-        """
+        f"""
         SELECT vehicle AS v, ROUND(SUM(expense_amount), 0) AS amt
         FROM `tabFuel Urea Expenses`
-        WHERE vehicle IS NOT NULL AND vehicle != ''
+        WHERE {readable_condition("Fuel Urea Expenses", "`tabFuel Urea Expenses`.name")} AND vehicle IS NOT NULL AND vehicle != ''
         GROUP BY vehicle_no
         """,
         as_dict=True,
     )
     repair_rows = frappe.db.sql(
-        """
+        f"""
         SELECT vehicle_id AS v, ROUND(SUM(amount), 0) AS amt
         FROM `tabRepair Expenses`
-        WHERE vehicle_id IS NOT NULL AND vehicle_id != ''
+        WHERE {readable_condition("Repair Expenses", "`tabRepair Expenses`.name")} AND vehicle_id IS NOT NULL AND vehicle_id != ''
         GROUP BY vehicle_id
         """,
         as_dict=True,
     )
     service_rows = frappe.db.sql(
-        """
+        f"""
         SELECT vehicle_no AS v, ROUND(SUM(total_amount), 0) AS amt
         FROM `tabService Logs`
-        WHERE vehicle_no IS NOT NULL AND vehicle_no != ''
+        WHERE {readable_condition("Service Logs", "`tabService Logs`.name")} AND vehicle_no IS NOT NULL AND vehicle_no != ''
         GROUP BY vehicle_no
         """,
         as_dict=True,
     )
     tyre_rows = frappe.db.sql(
-        """
+        f"""
         SELECT vehicle_id AS v, ROUND(SUM(cost), 0) AS amt
         FROM `tabTyre Expenses`
-        WHERE vehicle_id IS NOT NULL AND vehicle_id != ''
+        WHERE {readable_condition("Tyre Expenses", "`tabTyre Expenses`.name")} AND vehicle_id IS NOT NULL AND vehicle_id != ''
         GROUP BY vehicle_id
         """,
         as_dict=True,
@@ -851,6 +858,7 @@ def get_fleet_vehicle_expenses():
 @frappe.whitelist()
 def enqueue_compress_pod_pdf(file_doc_name):
     """Enqueue PDF compression as background job — returns immediately."""
+    frappe.get_doc("File", file_doc_name).check_permission("write")
     frappe.enqueue(
         "logicore.logicore.api.compress_pod_pdf",
         file_doc_name=file_doc_name,
@@ -872,6 +880,7 @@ def compress_pod_pdf(file_doc_name, original_name=None):
     MIN_DPI      = 80     # never go below this — readability floor for scanned PODs
 
     file_doc  = frappe.get_doc("File", file_doc_name)
+    file_doc.check_permission("write")
     file_path = file_doc.get_full_path()
 
     if not os.path.exists(file_path):
@@ -987,9 +996,9 @@ def get_vehicle_finance_activity_summary(from_date=None, to_date=None):
     from_date = _safe_date(from_date)
     to_date   = _safe_date(to_date)
 
-    active_finance_vehicles = flt(frappe.db.sql("""
+    active_finance_vehicles = flt(frappe.db.sql(f"""
         SELECT COUNT(*) FROM `tabVehicle Finance`
-        WHERE docstatus != 2
+        WHERE {readable_condition("Vehicle Finance", "`tabVehicle Finance`.name")} AND docstatus != 2
           AND start_date IS NOT NULL
           AND end_date IS NOT NULL
           AND start_date <= %(today)s
@@ -1014,7 +1023,7 @@ def get_vehicle_finance_activity_summary(from_date=None, to_date=None):
     # )[0][0])
 
     # EMI Transferred — submitted EMI payments (Payment.on_submit sets docstatus=1, status=Paid)
-    emi_conds = ["docstatus = 1", "type = 'Vehicle Finance EMI'", "status = 'Paid'"]
+    emi_conds = ["docstatus = 1", "type = 'Vehicle Finance EMI'", "status = 'Paid'", readable_condition("Payment", "`tabPayment`.name")]
     emi_vals  = {}
     if from_date:
         emi_conds.append("date >= %(from_date)s")
@@ -1034,6 +1043,7 @@ def get_vehicle_finance_activity_summary(from_date=None, to_date=None):
         "type = 'Vehicle Finance EMI'",
         "status = 'Draft'",
         "(reference_no IS NULL OR reference_no = '')",
+        readable_condition("Payment", "`tabPayment`.name"),
     ]
     pay_vals  = {}
     if from_date:

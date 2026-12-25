@@ -5,6 +5,7 @@ from frappe.utils import flt
 
 from logicore.utils.tds_utils import get_supplier_tds_pct
 from logicore.utils.vendor_payment_email import send_vendor_payment_email
+from logicore.utils.api_permissions import require
 
 
 class VendorPayment(Document):
@@ -382,6 +383,7 @@ def _get_vendor_tds_pct(vendor):
 
 @frappe.whitelist()
 def get_unpaid_trips(vendor, from_date, to_date, company=None):
+    require("Vendor Payment")
     filters = {
         "vendor": vendor,
         "tcntrip_date": ["between", [from_date, to_date]],
@@ -457,6 +459,7 @@ def bulk_import_vendor_payments(file_url):
     already populated; _recalculate_totals() computes TDS/LR-money/transfer
     amount from the given payment_amount as usual).
     """
+    require("Vendor Payment", ("create", "import"))
     from logicore.logicore.utils.import_utils import (
         _normalize_header, _read_csv_rows, _strict_import_date, _validate_link_value,
         read_ignore_validations_flag,

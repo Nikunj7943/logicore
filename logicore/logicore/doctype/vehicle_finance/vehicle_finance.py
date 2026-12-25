@@ -10,6 +10,7 @@ from frappe.utils import flt, getdate, get_first_day
 
 from logicore.utils.email_template_utils import render_and_send_email_template
 from logicore.logicore_list_settings import _get_user_logicore_group_candidates
+from logicore.utils.api_permissions import require
 
 
 def _effective_emi_day(emi_day, on_date):
@@ -108,6 +109,7 @@ class VehicleFinance(Document):
 @frappe.whitelist()
 def get_emi_payment_summary(vehicle_finance):
 	"""Return summary stats + payment list for Vehicle Finance EMI history."""
+	require("Vehicle Finance")
 	vf = frappe.db.get_value(
 		"Vehicle Finance", vehicle_finance,
 		["total_emis", "emi_amount", "loan_amount"], as_dict=True

@@ -19,6 +19,12 @@ def require(doctype, ptype="read", doc=None):
 		frappe.throw(_("You do not have permission to access {0}.").format(_(doctype)), frappe.PermissionError)
 
 
+def require_any_read(*doctypes):
+	"""For helpers shared by several forms: read access to any one of them is enough."""
+	if not any(is_allowed(doctype) for doctype in doctypes):
+		require(doctypes[0])
+
+
 def readable_condition(doctype, name_column):
 	"""SQL condition limiting `name_column` to records the current user may read.
 

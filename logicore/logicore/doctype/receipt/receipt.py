@@ -4,6 +4,7 @@ from frappe.model.document import Document
 from frappe.utils import flt
 
 from logicore.utils.receipt_email import send_receipt_email
+from logicore.utils.api_permissions import require
 
 
 class Receipt(Document):
@@ -265,6 +266,7 @@ class Receipt(Document):
 
 @frappe.whitelist()
 def get_unreceived_trips(customer, from_date, to_date, company=None, trip_type=None):
+    require("Receipt")
     filters = {
         "customer": customer,
         "tcntrip_date": ["between", [from_date, to_date]],
@@ -364,6 +366,7 @@ def bulk_import_receipts(file_url):
     already populated; _recalculate_totals() computes invoice_amount/balance/
     TDS/brokerage/LR-money from the given received_amount as usual).
     """
+    require("Receipt", ("create", "import"))
     from logicore.logicore.utils.import_utils import (
         _normalize_header, _read_csv_rows, _strict_import_date, _validate_link_value,
         read_ignore_validations_flag,

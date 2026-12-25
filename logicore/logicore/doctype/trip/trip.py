@@ -6,6 +6,7 @@ from frappe.model.document import Document
 from frappe.utils import today, getdate, now_datetime, time_diff_in_hours, flt, cint
 from frappe.model.naming import make_autoname
 from datetime import date, datetime
+from logicore.utils.api_permissions import require
 
 LOADING_FREE_HOURS   = 24
 UNLOADING_FREE_HOURS = 24
@@ -736,6 +737,7 @@ def get_vendor_tds(vendor):
 @frappe.whitelist()
 def reset_pod_status(docname):
     """Reset POD fields — works on submitted docs (bypasses docstatus check)."""
+    require("Trip", "write", docname)
     frappe.db.set_value("Trip", docname, {
         "date_pod_uploaded_on_erp":       None,
         "uploaded_pod_originalduplicate": None,
@@ -756,6 +758,7 @@ def validate_pod_file_name(docname, file_name):
 @frappe.whitelist()
 def set_pod_status(docname, pod_date, pod_type):
     """Set POD fields after upload — works on submitted docs."""
+    require("Trip", "write", docname)
     status = "Duplicate POD Uploaded" if pod_type == "Duplicate" else "Original POD Uploaded"
     frappe.db.set_value("Trip", docname, {
         "date_pod_uploaded_on_erp":       pod_date,
@@ -768,6 +771,7 @@ def set_pod_status(docname, pod_date, pod_type):
 @frappe.whitelist()
 def delete_pod_files(docname):
     """Delete all JPG/PNG/PDF file attachments on a Trip before re-uploading POD."""
+    require("Trip", "write", docname)
     import os
 
     files = frappe.get_all(
@@ -936,6 +940,7 @@ def get_billing_cycle_dates(trip_type, business_format, reference_date=None):
 @frappe.whitelist()
 def render_email_template_for_trip(template_name, trip_name):
     """Renders Email Template with Trip doc context."""
+    require("Trip", "read", trip_name)
     if not template_name or not trip_name:
         return {"subject": "", "message": ""}
 

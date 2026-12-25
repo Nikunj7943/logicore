@@ -1,4 +1,5 @@
 import frappe
+from logicore.utils.api_permissions import require
 
 # Column order matches "Revised Amazon Format for New ERP - 22 Jun 2026.xlsx"
 _AMAZON_TRIP_EXPORT_FIELDS = [
@@ -181,6 +182,7 @@ def export_amazon_trips_filtered(filters=None, selected_fields=None):
     Each child detail row produces one CSV row; parent fields are repeated.
     If no child rows exist, a single row is exported with empty child columns.
     """
+    require("Amazon Trip", "export")
     import csv
     import io as _io
     import json

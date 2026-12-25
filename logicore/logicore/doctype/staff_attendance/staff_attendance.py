@@ -3,6 +3,7 @@
 
 import frappe
 from frappe.model.document import Document
+from logicore.utils.api_permissions import require
 
 _STATUS_MAP = {
 	"Present": "Present",
@@ -123,6 +124,7 @@ def _get_previous_statuses(employee_type, current_date, company):
 @frappe.whitelist()
 def get_attendance_employees(employee_type, company=None, date=None):
 	"""Return list of employees/drivers with status pre-filled from the previous attendance record."""
+	require("Staff Attendance")
 	prev_statuses = _get_previous_statuses(employee_type, date, company)
 	rows = []
 

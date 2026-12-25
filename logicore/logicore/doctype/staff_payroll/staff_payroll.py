@@ -4,6 +4,7 @@ from frappe.utils import cstr, flt, getdate, get_first_day, get_last_day, add_da
 from datetime import datetime
 import calendar
 from frappe.model.document import Document
+from logicore.utils.api_permissions import require
 
 OLD_DATA_IMPORT_MARKER = "LOGICORE_OLD_DATA_IMPORT"
 
@@ -27,6 +28,7 @@ def _has_old_data_import_marker(name):
 
 @frappe.whitelist()
 def get_driver_fuel_incentive(driver, from_date, to_date):
+    require("Staff Payroll")
     if not (driver and from_date and to_date):
         return 0
     total = frappe.db.sql("""
@@ -44,6 +46,7 @@ def get_driver_fuel_incentive(driver, from_date, to_date):
 @frappe.whitelist()
 def get_driver_fuel_incentive_details(driver, from_date, to_date):
     """Return only FUEL- prefixed Fuel Urea Expenses records for the driver in the given period."""
+    require("Staff Payroll")
     if not (driver and from_date and to_date):
         return []
     rows = frappe.db.sql("""
@@ -68,6 +71,7 @@ def get_driver_fuel_incentive_details(driver, from_date, to_date):
 @frappe.whitelist()
 def get_driver_trip_expense_details(driver, from_date, to_date):
     """Return Driver Trip Expense Payment records for the driver in the given period."""
+    require("Staff Payroll")
     if not (driver and from_date and to_date):
         return []
     rows = frappe.db.sql("""
@@ -90,6 +94,7 @@ def get_driver_trip_expense_details(driver, from_date, to_date):
 @frappe.whitelist()
 def get_employee_incentive_details(employee, from_date, to_date):
     """Return Employee Incentive Payment records for the employee in the given period."""
+    require("Staff Payroll")
     if not (employee and from_date and to_date):
         return []
     rows = frappe.db.sql("""
@@ -112,6 +117,7 @@ def get_employee_incentive_details(employee, from_date, to_date):
 @frappe.whitelist()
 def get_employee_lr_money_details(employee, from_date, to_date, company=None):
     """Return Trip rows that carry Employee LR Money for the employee in the period."""
+    require("Staff Payroll")
     if not (employee and from_date and to_date):
         return []
 
@@ -167,6 +173,7 @@ def get_employee_lr_money_details(employee, from_date, to_date, company=None):
 
 @frappe.whitelist()
 def get_driver_advances(driver, exclude_payroll=None, until_date=None):
+    require("Staff Payroll")
     if not driver:
         return []
     filters = {"driver": driver, "type": "Driver Advance", "docstatus": 1}
@@ -208,6 +215,7 @@ def get_driver_advances(driver, exclude_payroll=None, until_date=None):
 
 @frappe.whitelist()
 def get_employee_advances(employee, exclude_payroll=None, until_date=None):
+    require("Staff Payroll")
     if not employee:
         return []
     filters = {"employee": employee, "type": "Employee Advance", "docstatus": 1}
@@ -765,6 +773,7 @@ def fetch_employee_details(employee):
     Returns:
         dict with employee details
     """
+    require("Staff Payroll")
     try:
         emp = frappe.get_doc("Employee", employee)
         
@@ -808,6 +817,7 @@ def fetch_attendance_for_period(employee, from_date, to_date, company):
     Returns:
         dict with attendance summary
     """
+    require("Staff Payroll")
     try:
         return get_attendance_summary(employee, from_date, to_date, company)
     except Exception as e:
@@ -935,14 +945,14 @@ def approve_payroll(payroll_name, approved_by=None):
     
     Args:
         payroll_name: Staff Payroll document name
-        approved_by: User approving (defaults to current user)
+        approved_by: Ignored, kept for older callers; the logged-in user is recorded
     
     Returns:
         Success message
     """
     try:
-        if not approved_by:
-            approved_by = frappe.session.user
+        # Always the logged-in user: a name sent by the browser could be anyone's.
+        approved_by = frappe.session.user
         
         payroll = frappe.get_doc("Staff Payroll", payroll_name)
         payroll.approval_status = "Approved"

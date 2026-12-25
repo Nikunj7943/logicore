@@ -1,5 +1,6 @@
 import json
 import frappe
+from logicore.utils.api_permissions import require
 
 _ADDRESS_SWAP = {
     "origin_address_1":      "origin_address_1_full",
@@ -268,6 +269,7 @@ def export_trips_filtered(filters=None, selected_fields=None):
     Address Link fields are automatically replaced with their _full counterparts.
     Always returns a CSV download.
     """
+    require("Trip", "export")
     import csv
     import io as _io
     import json

@@ -4,6 +4,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from logicore.utils.api_permissions import require
 
 
 class ServiceLogs(Document):
@@ -29,6 +30,7 @@ class ServiceLogs(Document):
 
 @frappe.whitelist()
 def get_last_service_info(vehicle_no, current_name=None, current_voucher_date=None):
+	require("Service Logs")
 	filters = {"vehicle_no": vehicle_no}
 	if current_name:
 		filters["name"] = ("!=", current_name)
@@ -46,6 +48,7 @@ def get_last_service_info(vehicle_no, current_name=None, current_voucher_date=No
 
 @frappe.whitelist()
 def get_last_service_item_info(vehicle_no, service_replacement, current_name=None, current_voucher_date=None):
+	require("Service Logs")
 	conditions = "sl.vehicle_no = %(vehicle_no)s AND sri.service_replacement = %(service_replacement)s"
 	values = {"vehicle_no": vehicle_no, "service_replacement": service_replacement}
 	if current_name:
