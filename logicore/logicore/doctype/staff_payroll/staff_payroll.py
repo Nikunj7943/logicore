@@ -55,7 +55,7 @@ def get_driver_fuel_incentive_details(driver, from_date, to_date):
             date,
             vehicle,
             expense_amount,
-            payment_reference
+            driver_payment_reference AS payment_reference
         FROM `tabFuel Urea Expenses`
         WHERE driver_id = %s
           AND date >= %s
@@ -79,7 +79,7 @@ def get_driver_trip_expense_details(driver, from_date, to_date):
             name,
             date,
             amount,
-            payment_reference
+            reference_no AS payment_reference
         FROM `tabPayment`
         WHERE driver = %s
           AND type = 'Driver Trip Expense'
@@ -102,7 +102,7 @@ def get_employee_incentive_details(employee, from_date, to_date):
             name,
             date,
             amount,
-            payment_reference
+            reference_no AS payment_reference
         FROM `tabPayment`
         WHERE employee = %s
           AND type = 'Employee Incentive'

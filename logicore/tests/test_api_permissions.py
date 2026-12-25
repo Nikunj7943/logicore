@@ -70,6 +70,8 @@ def _user(email, roles=()):
 
 
 def _trip(name, branch, freight):
+	# some functions under test commit, so a row can outlive an earlier run
+	frappe.db.delete("Trip", {"name": name})
 	frappe.get_doc(
 		{
 			"doctype": "Trip",
@@ -173,6 +175,24 @@ class TestApiPermissions(IntegrationTestCase):
 
 		get_driver_fuel_incentive("D", "2026-01-01", "2026-01-31")
 		get_driver_advances("D")
+
+	def test_guarded_queries_run_for_administrator(self):
+		period = ("D", "2026-01-01", "2026-01-31")
+		from logicore.logicore.doctype.staff_payroll import staff_payroll
+
+		for fn in (
+			"get_driver_fuel_incentive",
+			"get_driver_fuel_incentive_details",
+			"get_driver_trip_expense_details",
+			"get_employee_incentive_details",
+			"get_employee_lr_money_details",
+		):
+			with self.subTest(fn=fn):
+				getattr(staff_payroll, fn)(*period)
+		self.assertIsInstance(api.get_fleet_vehicle_fuel(), list)
+		self.assertIsInstance(api.get_fleet_vehicle_expenses(), list)
+		self.assertIsInstance(api.get_vehicle_finance_activity_summary("2026-01-01", "2026-01-31"), dict)
+		self.assertIsInstance(api.get_trip_operations_records(self._any_card(), trip_type="other"), list)
 
 	def test_import_only_user_passes_the_bulk_import_guard(self):
 		from logicore.utils.api_permissions import is_allowed

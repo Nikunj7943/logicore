@@ -796,7 +796,7 @@ def get_fleet_vehicle_expenses():
         SELECT vehicle AS v, ROUND(SUM(expense_amount), 0) AS amt
         FROM `tabFuel Urea Expenses`
         WHERE {readable_condition("Fuel Urea Expenses", "`tabFuel Urea Expenses`.name")} AND vehicle IS NOT NULL AND vehicle != ''
-        GROUP BY vehicle_no
+        GROUP BY vehicle
         """,
         as_dict=True,
     )
