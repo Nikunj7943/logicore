@@ -27,7 +27,7 @@ Object.entries(LOGICORE_NAMING_FIELD_BY_DOCTYPE).forEach(([doctype, fieldname]) 
 			// Some standard doctypes' own controllers re-run refresh_fields() after
 			// this trigger (e.g. via a later async callback), which re-hides a
 			// `field:<x>` autoname field again. Re-assert once more shortly after,
-			// same defensive pattern already used in vehicle.js for last_odometer.
+			// same defensive pattern this app uses for core fields.
 			setTimeout(unhide, 200);
 		},
 	});

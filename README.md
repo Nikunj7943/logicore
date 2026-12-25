@@ -160,6 +160,9 @@ Fuel Fill-up → Repair Expense → Compliance Renewal → Service Log → Fleet
 # Run all app tests
 bench run-tests --app logicore
 
+# Run the Trip form's JavaScript tests (from the app folder)
+node --test logicore/tests/js/*.test.js
+
 # Run tests for a specific DocType
 bench run-tests --doctype Trip
 
